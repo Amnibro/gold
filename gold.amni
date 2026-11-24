@@ -806,6 +806,8 @@ fn harness(target const byte[:], root byte[>..]&, cleanup byte[>..]&) {
 		let e = rfind(rel, ".");
 		h.append(if LANG == "amni" { "import " } else { "use " });
 		for c in rel[..e] { h.push(if c == '/' { '.' } else { c }); }
+		var mt byte[>..] = [];
+		if LANG == "amni" && readall(mn, mt) && find(mt, str(h, ";")) >= 0 { root.clear(); root.append(mn); return; }
 		h.append(if LANG == "amni" { ";\nfn main() {}\n" } else { "\nmain(): return\n" });
 		write_file(root, h);
 		cleanup.append(root);
