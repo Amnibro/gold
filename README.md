@@ -118,6 +118,21 @@ Gold is written in Helium (see Quick start): `HC_LIB=<helium>/hc/lib <helium>/bu
 | Amni-Calc `springs.rs` port (Rust → Gold → Helium) | 1227 words | 1956 words | 1 | $0.32 | 43/43 cases match the Rust exactly |
 | Amni-CAD `units.js` formatting port (JS → Gold → Helium) | 764 words | 921 words | 2 | $0.21 | 1298/1298 cases match Node exactly |
 
+The eight programs in Helium's [`bench/heavyweights`](https://github.com/Amnibro/helium/tree/main/bench/heavyweights) (n-body, spectral-norm, binary-trees, fannkuch-redux, Mandelbrot, a string-keyed hash map, recursive Fibonacci and Ackermann) are one `.gold` file each. The harness builds the Gold output with `hc` next to the same programs in C, Rust, Zig and Go, checks that every output matches byte for byte, and times them:
+
+| Program | Gold | Helium | Cost |
+|---|---|---|---|
+| fib | 49 words | 56 words | $0.07 |
+| ack | 66 words | 72 words | $0.06 |
+| strmap | 142 words | 152 words | $0.08 |
+| mandelbrot | 148 words | 151 words | $0.08 |
+| spectral | 193 words | 214 words | $0.09 |
+| fannkuch | 204 words | 235 words | $0.09 |
+| bintrees | 219 words | 227 words | $0.10 |
+| nbody | 373 words | 423 words | $0.28 |
+
+Timed on the same machine, the Helium that Gold wrote is faster than the best other language on 5 of the 9 timed rows (level on 2, slower on 2) in the portable tier and on 6 of 9 in the native tier, and needs 0.77 times `gcc -O2`'s cycles across the seven core rows in the portable tier. It trails on Ackermann and on the arena-allocated binary-trees, and also on spectral-norm by 3.6% in the native tier; the full tables, charts and method are in [`RESULTS.md`](https://github.com/Amnibro/helium/blob/main/bench/heavyweights/RESULTS.md).
+
 Six product engines rewritten through Gold (`bench/rewrite`, numbers from `bench.py`, 2026-11-10, AMD Ryzen 9 9950X3D):
 
 | Product | Original | Same answers | Tokens original → Gold | Speed vs original |
