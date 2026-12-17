@@ -1,6 +1,6 @@
 # Gold
 
-Gold is plain English that compiles to checked Helium. You describe what a program or a product feature does, block by block; Gold finds the product's existing Helium API, has a model write the Helium, checks it with `hc` (types, lifetimes, and the expected output when you give one), repairs it from the compiler's errors, and locks the result so the same Gold always builds the same Helium.
+Describe a feature in plain English. [Gold](https://amni-scient.com/gold.html) finds the Helium functions in your project, writes the implementation and checks it with the compiler.
 
 ```
 use waystone
@@ -109,7 +109,10 @@ Every product synced once is listed in `~/.config/gold/sync.list`, so `gold sync
 
 Gold is written in Helium (see Quick start): `HC_LIB=<helium>/hc/lib <helium>/build/hc build gold.amni -o gold_bin`. Point `GOLD_HELIUM` at the same checkout, and run `gold pack std <helium>/hc/lib lang=he` once so Gold can see the library.
 
-## Results so far
+## Benchmark results
+
+<details>
+<summary>View the test programs, output checks and timing tables</summary>
 
 | Task | Gold | Helium | Model calls | Cost | Check |
 |---|---|---|---|---|---|
@@ -148,9 +151,11 @@ All together: 118,343 → 51,382 tokens (57% fewer). 30 of the 3,265 answers dif
 
 Amni-Crypt also ships a hand-tuned C kernel for the same layer (AVX-512, GFNI and AES instructions). Over 300 passes of the whole job the Helium rewrite is 3.5× faster than that C built the way the app builds it (gcc -O3) and 1.14× faster than clang -O3 -march=native, mostly because the C driver reads hex and text with plain loops. On the cipher alone (`KERNEL=1`: cases decoded first, only encrypt, decrypt and shadow walk timed) Helium is 1.11× faster than the gcc build and 1.07× slower than the clang build.
 
-What closed the speed gaps, all in Helium: shortest float digits from one 128-bit multiply instead of three (the zmij method) and exact fixed-point digits from one multiply, number text written 8 digits at a time, cheaper string escaping, a regex search that backtracks with a visited bitmap on small inputs, AVX-512 kernels for word splitting and hex text, a resize that no longer fills one byte at a time, and the `gf` library: GF(2^8) dot products and the AES S-box/MixColumns step run with the CPU's GFNI and VAES instructions when it has them (`gf::dot64`, `gf::dot16` for a whole 1 KiB block, `gf::mix`, `gf::mix_inv`, `gf::mul`), plus `hex_encode`, `hex_decode`, `order16` and `xor_bytes` in `std`. Crypt's Gold calls `gf::dot16` and `order16`, library calls that each do one whole step of this cipher. The token savings come from `dialect` headers, packed ```` ```table ```` data (`gold compact`), `gold squeeze` (checked against every case and a speed limit, `guard.py`), and Gold that calls those library functions instead of spelling out S-boxes and tables. Published on [amni-scient.com/gold](https://amni-scient.com/gold.html).
+The ports use Helium’s number formatting, string and regex routines. On supported CPUs, word and hex processing use AVX-512. The `gf` library uses GFNI and VAES for finite-field operations.
 
-The first ports live in `demos/port-*` with their reference outputs and drivers (`port-units` is in the public repository). Each port surfaced a real gap that is now fixed in hc: self-relative copies in `.he`, unchecked lifetimes in `.he` (`HC_HEPROV`), uncalled functions skipping checks (`hc check --all`), a dangling `os.args`, and JS-style tie rounding (`format_flt(..., away = true)`).
+See `demos/port-units` for the public example, driver and reference output. Run `hc check --all` to include functions outside the call graph.
+
+</details>
 
 ## Also here
 
